@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notas</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="barra-lateral">
+        <h2>Docket</h2>
+        
+        <button class="btn-agregar" id="btnMostrarColores">+</button>
+        
+        <div class="colores" id="colores">
+            <button class="opcion-color color1"></button>
+            <button class="opcion-color color2"></button>
+            <button class="opcion-color color3"></button>
+            <button class="opcion-color color4"></button>
+            <button class="opcion-color color5"></button>
+        </div>
+    </div>
+
+    <div class="contenido-principal">
+        <div class="encabezado">
+            <h1>Notas</h1>
+            <input type="text" class="barra-buscar" placeholder="🔍 Buscar">
+        </div>
+
+        <div class="cuadricula-notas" id="cuadriculaNotas"></div>
+    </div>
+
+    <div class="modal" id="modal">
+        <div class="contenido-modal">
+            <h3>Nueva Nota</h3>
+            <textarea id="textoNota" placeholder="Escribe tu nota aquí..."></textarea>
+            <div class="botones-modal">
+                <button class="btn-cancelar" id="btnCancelar">Cancelar</button>
+                <button class="btn-guardar" id="btnGuardar">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let btnMostrarColores = document.getElementById("btnMostrarColores");
+        let colores = document.getElementById("colores");
+        let modal = document.getElementById("modal");
+        let textoNota = document.getElementById("textoNota");
+        let btnGuardar = document.getElementById("btnGuardar");
+        let btnCancelar = document.getElementById("btnCancelar");
+        let cuadriculaNotas = document.getElementById("cuadriculaNotas");
+        let colorSeleccionado = "";
+
+        btnMostrarColores.onclick = function() {
+            colores.classList.toggle("activo");
+        };
+
+        let botonesColor = document.querySelectorAll(".opcion-color");
+        botonesColor.forEach(function(boton) {
+            boton.onclick = function() {
+                colorSeleccionado = window.getComputedStyle(boton).backgroundColor;
+                modal.classList.add("activo");
+            };
+        });
+
+        btnCancelar.onclick = function() {
+            modal.classList.remove("activo");
+            textoNota.value = "";
+        };
+
+        function guardarNuevaNota() {
+            let texto = textoNota.value;
+            
+            if (texto === "") {
+                alert("Por favor escribe algo");
+                return;
+            }
+
+            let nota = document.createElement("div");
+            nota.className = "nota";
+            nota.style.backgroundColor = colorSeleccionado;
+
+            let textoDeNota = document.createElement("div");
+            textoDeNota.className = "texto-nota";
+            textoDeNota.textContent = texto;
+
+            let pieNota = document.createElement("div");
+            pieNota.className = "pie-nota";
+
+            let fecha = document.createElement("span");
+            fecha.className = "fecha-nota";
+            let hoy = new Date();
+            let meses = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+            fecha.textContent = meses[hoy.getMonth()] + " " + hoy.getDate() + ", " + hoy.getFullYear();
+
+            let contenedorBotones = document.createElement("div");
+
+            let btnEditar = document.createElement("button");
+            btnEditar.className = "btn-editar";
+            btnEditar.textContent = "✏️";
+            btnEditar.onclick = function() {
+                textoNota.value = texto;
+                colorSeleccionado = nota.style.backgroundColor;
+                modal.classList.add("activo");
+                
+                btnGuardar.onclick = function() {
+                    textoDeNota.textContent = textoNota.value;
+                    texto = textoNota.value;
+                    modal.classList.remove("activo");
+                    textoNota.value = "";
+                    
+                    btnGuardar.onclick = guardarNuevaNota;
+                };
+            };
+
+            let btnEliminar = document.createElement("button");
+            btnEliminar.className = "btn-eliminar";
+            btnEliminar.textContent = "X";
+            btnEliminar.onclick = function() {
+                cuadriculaNotas.removeChild(nota);
+            };
+
+            contenedorBotones.appendChild(btnEditar);
+            contenedorBotones.appendChild(btnEliminar);
+
+            pieNota.appendChild(fecha);
+            pieNota.appendChild(contenedorBotones);
+
+            nota.appendChild(textoDeNota);
+            nota.appendChild(pieNota);
+
+            cuadriculaNotas.appendChild(nota);
+
+            modal.classList.remove("activo");
+            textoNota.value = "";
+            colores.classList.remove("activo");
+        }
+
+        btnGuardar.onclick = guardarNuevaNota;
+    </script>
+</body>
+</html>
